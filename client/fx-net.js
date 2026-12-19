@@ -11,9 +11,15 @@ export const initNet = (cx) => {
   const { ui, css, toast } = cx;
   const C = () => cx.combat(), N = () => C().net;
   const S = { ws: null, id: 0, host: false, hostId: 0, room: '', lastRoom: '', players: [], picks: {}, lobReady: new Set(), pings: {}, botSlots: [], len: RAID_PACE_SEC, diff: 'standard', team: 8, phase: 'off', ready: new Set(), ping: 0, running: false, msg: '', busy: false, seed: 0, t0: 0, reconnecting: false, reconnect: null, hostAway: false, dedicated: false, netMode: 'lan', simPing: 0, lanUrl: '' };
-  fetch('/api/lan', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
-    if (d?.ips?.length) S.lanUrl = `http://${d.ips[0]}:${d.port}`;
-  }).catch(() => {});
+  if (location.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(location.hostname)) {
+    fetch('/api/lan', { cache: 'no-store' }).then((r) => {
+      if (!r.ok) throw new Error(`LAN lookup failed: ${r.status}`);
+      return r.json();
+    }).then((d) => {
+      if (d.ips.length) S.lanUrl = `http://${d.ips[0]}:${d.port}`;
+    }).catch((err) => console.warn('Could not determine LAN invite address', err));
+  }
+  const inviteLink = () => `${S.lanUrl || location.origin}${location.pathname}?join=${S.room}${location.hash}`;
   const simHost = () => S.host && !S.dedicated;
   const authId = () => (S.dedicated ? 0 : S.hostId);
   const saved = () => { try { return localStorage.getItem('oz-name') || ''; } catch { return ''; } };
@@ -423,8 +429,7 @@ export const initNet = (cx) => {
       el.querySelector('#nt-back').onclick = () => { closeLobby(); };
       return;
     }
-    const baseOrigin = S.lanUrl || location.origin;
-    const link = `${baseOrigin}${location.pathname}?join=${S.room}`, slots = Array.from({ length: 8 }, (_, i) => S.players[i]);
+    const link = inviteLink(), slots = Array.from({ length: 8 }, (_, i) => S.players[i]);
     const status = S.phase === 'loading' ? 'Building the island…' : S.running ? 'A run is in progress.' : '';
     const srvTag = S.dedicated ? (S.netMode === 'lan' ? '⚡ Dedicated · Pure LAN (120 Hz)' : '🌐 Dedicated · Internet (30 Hz)') : (S.host ? 'Host' : 'Host: ' + nameOf(S.hostId));
     const DIFFS = [['cupcake', '🧁 Cupcake'], ['casual', '🌱 Casual'], ['standard', '⚔️ Standard'], ['heroic', '🔥 Heroic'], ['nightmare', '💀 Nightmare']];
@@ -542,7 +547,7 @@ export const initNet = (cx) => {
     send({ t: 'mping', x: +Number(x).toFixed(2), z: +Number(z).toFixed(2), kind: kind === 'dead' ? 'dead' : 'ping', label: String(label || S.name || '').slice(0, 24) });
   };
   const api = {
-    open, close: closeLobby, state: S, connect, hostStart, joinRunning, setCfg, setReady, promoteHost, sendMapPing, leave, send, sendTune, pick, editName, setNetMode, setSimLatency,
+    open, close: closeLobby, state: S, inviteLink, connect, hostStart, joinRunning, setCfg, setReady, promoteHost, sendMapPing, leave, send, sendTune, pick, editName, setNetMode, setSimLatency,
     get active() { return S.phase !== 'off'; },
     autoJoin: () => {
       const c = new URLSearchParams(location.search).get('join');

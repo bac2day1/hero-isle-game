@@ -76,7 +76,7 @@ Open **[Play Hero Isle](http://localhost:8095/play.html)** on the host → **Sta
 ### Host a LAN party
 
 1. After installing dependencies, **use the LAN launcher instead of `npm start`**. On Windows, run [start-lan.bat](start-lan.bat). On macOS or Linux, run `bash start-lan.sh`.
-2. Open [the game](http://localhost:8095/play.html) → **Start a Run → Host Room → LAN**. Share the invite link with friends on the same trusted network.
+2. Open [the game](http://localhost:8095/play.html) → **Start a Run → Host Room → LAN**. **Copy Invite** uses the first LAN address the launcher detects. If you have multiple networks, open the game at the correct Wi-Fi address shown by the launcher before copying the invite.
 3. Guests open that link, or open the host's LAN address and choose **Join Room** with the four-letter code. Pick different heroes, set bot orders and launch.
 
 > [!IMPORTANT]

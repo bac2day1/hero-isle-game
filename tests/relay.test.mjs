@@ -183,6 +183,12 @@ test('a silent (frozen/sleeping) socket is terminated by heartbeat and starts it
   host.ws.close(); back.ws.close(); silent.terminate();
 });
 
+test('a loopback-only server does not advertise unreachable LAN invite addresses', async () => {
+  const response = await fetch(`http://127.0.0.1:${PORT}/api/lan`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { ips: [], port: PORT });
+});
+
 test('the game serves approved artwork, not local library previews or spare models', async (t) => {
   // A fresh checkout has no spare art. Put a real, unlisted file beside the shipped models.
   const spare = `unused-${crypto.randomUUID()}.glb`;

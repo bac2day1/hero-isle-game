@@ -97,7 +97,8 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (rel === '/api/lan') {
-    const ips = Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address);
+    const localHost = bindHost === '0.0.0.0' && req.socket.remoteAddress === '127.0.0.1';
+    const ips = localHost ? Object.values(os.networkInterfaces()).flat().filter((i) => i && i.family === 'IPv4' && !i.internal).map((i) => i.address) : [];
     const body = JSON.stringify({ ips, port });
     res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Length': Buffer.byteLength(body) }).end(body);
     return;

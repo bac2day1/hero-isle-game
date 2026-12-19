@@ -405,7 +405,7 @@ export const createSettingsOverlay = ({ stage, leave, ui }) => {
     if (a === 'pre') { setAutonomyPreset(v); presetId = v; store.set('hi_bot_autonomy_preset', v); paint(); saved(); return; }
     if (a === 'au') { autonomy[v] = !autonomy[v]; saveAutonomy(); paint(); saved(); return; }
     if (a === 'tune') { close(); window.__tuning?.open?.(); return; }
-    if (a === 'invite') { const c = window.__net?.state?.room; if (c) copy(`${location.origin}${location.pathname}?join=${c}`).then((ok) => saved(ok ? '✓ Link copied' : 'Copy failed')); return; }
+    if (a === 'invite') { const net = window.__net; if (net?.state.room) copy(net.inviteLink()).then((ok) => saved(ok ? '✓ Link copied' : 'Copy failed')); return; }
     if (a === 'diag') { window.open('/diag.html', '_blank', 'noopener'); return; }
     if (a === 'report') { copy(report()).then((ok) => saved(ok ? '✓ Report copied' : 'Copy failed')); return; }
     if (a === 'tips') { window.__coach?.reset?.(); saved('✓ Tips are back'); }

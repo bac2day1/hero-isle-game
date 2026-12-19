@@ -552,8 +552,9 @@ export const createLobby = (deps) => {
       if (act === 'leave-room') { netApi()?.leave?.(); L.pickBotIdx = -1; L.step = 1; L.msg = { tone: 'ok', text: 'Left room.' }; render(); return; }
       if (act === 'copy-link') {
         const code = NS()?.room || '';
-        const link = location.origin + location.pathname + '?join=' + code + location.hash;
-        navigator.clipboard?.writeText(link).then(() => { L.msg = { tone: 'ok', text: 'Invite link copied for room ' + code + '!' }; render(); }).catch(() => { prompt('Copy invite link:', link); });
+        const link = netApi().inviteLink();
+        if (!navigator.clipboard) { prompt('Copy invite link:', link); return; }
+        navigator.clipboard.writeText(link).then(() => { L.msg = { tone: 'ok', text: 'Invite link copied for room ' + code + '!' }; render(); }).catch(() => { prompt('Copy invite link:', link); });
         return;
       }
       if (act === 'diff') { deps.setDiff?.(val); if (amHost()) netApi()?.setCfg?.({ diff: val }); play('ping', 1.1); render(); return; }
