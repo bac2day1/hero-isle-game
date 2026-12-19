@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hero Isle · Top HUD Bar Options</title>
+<style>
+:root{
+  --bg:#f3f6fc;--card:#ffffff;--ink:#141e33;--muted:#5a6b8a;--line:#dbe3f0;
+  --accent:#2563eb;--gold:#d97706;--ok:#15803d;--danger:#dc2626;
+  --stage-bg:linear-gradient(180deg,#5b7a38 0%,#4e6b30 45%,#3f5827 100%);
+  --bar-bg:linear-gradient(180deg,rgba(14,21,38,.94),rgba(9,14,26,.96));
+  --bar-line:rgba(255,255,255,.14);
+  --pill-bg:rgba(255,255,255,.07);
+}
+[data-theme="dark"]{
+  --bg:#090e1a;--card:#11192d;--ink:#eaf2ff;--muted:#90a4c8;--line:rgba(255,255,255,.11);
+  --accent:#60a5fa;--gold:#ffd34d;--ok:#4ade80;--danger:#ff6b5a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:20px 24px 48px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.hdr{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:16px 20px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 24px rgba(10,18,36,.07)}
+.hdr h1{margin:0;font:900 20px/1.15 system-ui;letter-spacing:-.01em}
+.hdr p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.ctrls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:800 12.5px system-ui;cursor:pointer;transition:transform .1s,border-color .15s,background .15s}
+.btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.opt{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 8px 28px rgba(10,18,36,.06)}
+.opt-hd{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.opt-hd h2{margin:0;font:900 16.5px system-ui;display:flex;align-items:center;gap:8px}
+.opt-hd .tag{padding:3px 9px;border-radius:99px;font:850 11px system-ui;background:rgba(37,99,235,.12);color:var(--accent)}
+.opt-hd .tag.rec{background:rgba(21,128,61,.14);color:var(--ok)}
+.bullets{margin:0;padding-left:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 20px;color:var(--muted);font-size:13px}
+.bullets b{color:var(--ink)}
+
+/* Simulated battlefield canvas behind each top bar */
+.stage{position:relative;border-radius:14px;overflow:hidden;min-height:112px;background:var(--stage-bg);border:1px solid rgba(0,0,0,.22);box-shadow:inset 0 0 60px rgba(0,0,0,.35)}
+.stage::before{content:"";position:absolute;inset:0;opacity:.18;background-image:radial-gradient(circle at 20% 60%,#fff 0,transparent 35%),radial-gradient(circle at 75% 70%,#a8e063 0,transparent 40%),repeating-linear-gradient(60deg,rgba(0,0,0,.22) 0 1px,transparent 1px 42px),repeating-linear-gradient(-60deg,rgba(0,0,0,.22) 0 1px,transparent 1px 42px);pointer-events:none}
+.hud{position:relative;z-index:2;color:#eaf2ff;font:700 12.5px/1 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+.num{display:inline-block;text-align:right;font-variant-numeric:tabular-nums}
+.w2{min-width:2.1ch}.w3{min-width:2.9ch}.w4{min-width:3.8ch}.w5{min-width:4.4ch}
+
+/* Shared mini resource icons */
+.ri{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.ri i{width:13px;height:13px;border-radius:4px;display:inline-grid;place-items:center;font-style:normal;font-size:10px;flex:0 0 13px}
+.c-wd{color:#d99a5b}.c-st{color:#b7c5d8}.c-cp{color:#ff944d}.c-ir{color:#8fb8ff}.c-sv{color:#e2ebff}.c-gd{color:#ffd34d}
+.ic-btn{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(12,18,32,.86);color:#eaf2ff;display:grid;place-items:center;font-size:14px;flex:0 0 34px}
+.xp-rail{height:3px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.xp-rail i{display:block;height:100%;width:72%;background:linear-gradient(90deg,#38bdf8,#4ade80,#ffd34d)}
+
+/* OPTION A: 3-Zone Anchored Bar (Left · Center · Right, Fixed Slots) */
+.bar-a{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;height:48px;padding:0 12px;background:var(--bar-bg);border-bottom:1px solid var(--bar-line);backdrop-filter:blur(10px)}
+.a-left{display:flex;align-items:center;gap:10px;min-width:0}
+.a-brand{display:inline-flex;align-items:center;gap:7px;font:900 13px system-ui;letter-spacing:.08em;color:#7dffa0;white-space:nowrap}
+.a-brand u{width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+.a-pill{padding:5px 10px;border-radius:8px;font:850 11px system-ui;letter-spacing:.05em;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#ffd34d;white-space:nowrap}
+.a-pill.ev{background:rgba(255,96,96,.18);border-color:rgba(255,120,120,.4);color:#ffb3ad}
+.a-mid{display:flex;align-items:center;gap:14px;padding:6px 14px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.a-right{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.a-grp{display:flex;align-items:center;gap:10px;padding:5px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+.a-sep{width:1px;height:16px;background:rgba(255,255,255,.14)}
+
+/* OPTION B: Floating Glass Islands (Breathable, Zero Bar Wall) */
+.bar-b{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px}
+.b-isl{display:flex;align-items:center;gap:10px;height:40px;padding:0 13px;border-radius:13px;background:rgba(11,17,32,.9);border:1px solid rgba(255,255,255,.15);box-shadow:0 8px 22px rgba(0,0,0,.38);backdrop-filter:blur(10px)}
+.b-isl.res{gap:13px}
+.b-isl.comb{gap:12px;border-color:rgba(255,120,100,.28)}
+.b-hp{display:inline-flex;align-items:center;gap:7px}
+.b-hp-bar{width:46px;height:6px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.b-hp-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#4ade80,#86efac)}
+.b-acts{display:flex;align-items:center;gap:7px}
+
+/* OPTION C: Split 2-Deck Tactical Header (Status Top, Resources Docked Below) */
+.bar-c-top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:44px;padding:0 12px;background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
+.bar-c-sub{display:flex;justify-content:center;padding:6px 12px 0}
+.c-tray{display:inline-flex;align-items:center;gap:16px;height:32px;padding:0 16px;border-radius:99px;background:rgba(10,16,28,.88);border:1px solid rgba(255,255,255,.14);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.c-kpis{display:flex;align-items:center;gap:16px;font-weight:800}
+
+/* OPTION D: Minimal Slim Bar (Resources Grouped, Base Moves to Party Frame) */
+.bar-d{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;height:44px;padding:0 12px;background:var(--bar-bg);border-bottom:1px solid var(--bar-line)}
+.d-res{display:flex;align-items:center;justify-content:center;gap:18px}
+.d-cell{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.045)}
+.d-cell small{font:700 10px system-ui;opacity:.62;text-transform:uppercase;letter-spacing:.05em}
+.d-right{display:flex;align-items:center;gap:10px}
+.d-stat{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.d-stat.hot{border-color:rgba(255,110,90,.4);background:rgba(255,90,70,.14);color:#ffd2cc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div>
+      <h1>Hero Isle · Top HUD Bar Options</h1>
+      <p>Every option locks digit widths (tabular monospace slots + fixed column anchors) so numbers jumping past 100 or 1,000 never shift a single pixel.</p>
+    </div>
+    <div class="ctrls">
+      <button class="btn on" id="simBtn">⚡ Live Number Stress: ON</button>
+      <button class="btn" id="jumpBtn">🔀 Spike 42 ↔ 1,284 Mobs</button>
+      <button class="btn" id="themeBtn">🌙 Dark Page</button>
+    </div>
+  </div>
+
+  <!-- OPTION A -->
+  <section class="opt">
+    <div class="opt-hd">
+      <h2>Option A · 3-Zone Anchored Bar <span class="tag rec">Recommended</span></h2>
+    </div>
+    <ul class="bullets">
+      <li><b>Zero shifting:</b> Left (Match + Mutator), Center (Resources), Right (Base + Combat + Buttons) are pinned in 3 independent grid zones with fixed-width digit slots.</li>
+      <li><b>Cleaner hierarchy:</b> All 6 resources sit together in one centered pill so your eye checks materials in one glance.</li>
+      <li><b>Low vertical footprint:</b> Stays 48px tall with the XP progress rail hugging the bottom edge.</li>
+    </ul>
+    <div class="stage">
+      <div class="hud">
+        <div class="bar-a">
+          <div class="a-left">
+            <span class="a-brand"><u></u>HERO ISLE</span>
+            <span class="a-pill">⚔ STANDARD</span>
+            <span class="a-pill ev">🛡 ARMORED</span>
+          </div>
+          <div class="a-mid">
+            <span class="ri c-wd">🪵 <b class="num w3" data-v="wd">18</b></span>
+            <span class="ri c-st">🪨 <b class="num w3" data-v="st">24</b></span>
+            <span class="ri c-cp">🟠 <b class="num w3" data-v="cp">25</b></span>
+            <span class="ri c-ir">🔩 <b class="num w3" data-v="ir">16</b></span>
+            <span class="ri c-sv">⚪ <b class="num w3" data-v="sv">36</b></span>
+            <span class="ri c-gd">🪙 <b class="num w3" data-v="gd">16</b></span>
+          </div>
+          <div class="a-right">
+            <div class="a-grp">
+              <span>🏰 Tier 2 - Keep · <b class="num w3">100%</b></span>
+              <span class="a-sep"></span>
+              <span>⭐ <b class="num w4">12/12</b> 🔒</span>
+              <span class="a-sep"></span>
+              <span>🗼 <b class="num w2">13</b></span>
+            </div>
+            <div class="a-grp">
+              <span>💀 <b class="num w5" data-v="kills">17.1k</b></span>
+              <span class="a-sep"></span>
+              <span>⚔ <b class="num w4" data-v="mobs">651</b></span>
+            </div>
+            <span class="ic-btn">🎛️</span>
+            <span class="ic-btn">⚙</span>
+          </div>
+        </div>
+        <div class="xp-rail"><i></i></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION B -->
+  <section class="opt">
+    <div class="opt-hd">
+      <h2>Option B · Floating Glass Islands <span class="tag">Modern / Airy</span></h2>
+    </div>
+    <ul class="bullets">
+      <li><b>Opens up the battlefield:</b> Replaces the solid full-width dark strip with 3 floating translucent islands showing green terrain between them.</li>
+      <li><b>Instant visual grouping:</b> Match &amp; Base on the left, Stockpile in the center, Kill/Mob Swarm counter + Icon buttons on the right.</li>
+      <li><b>Zero jitter:</b> Each island is independently positioned and every counter has fixed tabular width.</li>
+    </ul>
+    <div class="stage">
+      <div class="hud">
+        <div class="bar-b">
+          <div class="b-isl">
+            <span class="a-brand"><u></u>HERO ISLE</span>
+            <span class="a-pill">⚔ STANDARD</span>
+            <span class="a-pill ev">🛡 ARMORED</span>
+            <span class="a-sep"></span>
+            <span class="b-hp">🏰 <b>Keep</b> <span class="b-hp-bar"><i></i></span></span>
+            <span>⭐ <b class="num w4">12/12</b></span>
+          </div>
+          <div class="b-isl res">
+            <span class="ri c-wd">🪵 <b class="num w3" data-v="wd">18</b></span>
+            <span class="ri c-st">🪨 <b class="num w3" data-v="st">24</b></span>
+            <span class="ri c-cp">🟠 <b class="num w3" data-v="cp">25</b></span>
+            <span class="ri c-ir">🔩 <b class="num w3" data-v="ir">16</b></span>
+            <span class="ri c-sv">⚪ <b class="num w3" data-v="sv">36</b></span>
+            <span class="ri c-gd">🪙 <b class="num w3" data-v="gd">16</b></span>
+          </div>
+          <div class="b-acts">
+            <div class="b-isl comb">
+              <span>🗼 <b class="num w2">13</b></span>
+              <span class="a-sep"></span>
+              <span>💀 <b class="num w5" data-v="kills">17.1k</b></span>
+              <span class="a-sep"></span>
+              <span style="color:#ffb3ad">⚔ <b class="num w4" data-v="mobs">651</b></span>
+            </div>
+            <span class="ic-btn">🎛️</span>
+            <span class="ic-btn">⚙</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION C -->
+  <section class="opt">
+    <div class="opt-hd">
+      <h2>Option C · 2-Deck Tactical Header <span class="tag">Maximum Breathing Room</span></h2>
+    </div>
+    <ul class="bullets">
+      <li><b>Zero crowding:</b> Top strip holds Match Status, Base Tier, Team Level, Towers, and Combat counts; Resources drop into a centered floating pill right underneath.</li>
+      <li><b>Super scannable on smaller screens:</b> Nothing ever collides even at 1280px or higher HUD zoom levels.</li>
+      <li><b>Locked widths:</b> Active mobs, kills, and every resource stay rock-steady regardless of digit count.</li>
+    </ul>
+    <div class="stage" style="min-height:126px">
+      <div class="hud">
+        <div class="bar-c-top">
+          <div class="a-left">
+            <span class="a-brand"><u></u>HERO ISLE</span>
+            <span class="a-pill">⚔ STANDARD</span>
+            <span class="a-pill ev">🛡 ARMORED</span>
+          </div>
+          <div class="c-kpis">
+            <span>🏰 Tier 2 - Keep · <b class="num w3">100%</b></span>
+            <span class="a-sep"></span>
+            <span>⭐ Lv <b class="num w4">12/12</b> 🔒</span>
+            <span class="a-sep"></span>
+            <span>🗼 <b class="num w2">13</b> · 🧱 <b class="num w2">0</b></span>
+          </div>
+          <div class="a-right">
+            <span>💀 <b class="num w5" data-v="kills">17.1k</b></span>
+            <span class="a-sep"></span>
+            <span style="color:#ffb3ad">⚔ <b class="num w4" data-v="mobs">651</b></span>
+            <span class="ic-btn">🎛️</span>
+            <span class="ic-btn">⚙</span>
+          </div>
+        </div>
+        <div class="xp-rail"><i></i></div>
+        <div class="bar-c-sub">
+          <div class="c-tray">
+            <span class="ri c-wd">🪵 <b class="num w3" data-v="wd">18</b></span>
+            <span class="ri c-st">🪨 <b class="num w3" data-v="st">24</b></span>
+            <span class="ri c-cp">🟠 <b class="num w3" data-v="cp">25</b></span>
+            <span class="ri c-ir">🔩 <b class="num w3" data-v="ir">16</b></span>
+            <span class="ri c-sv">⚪ <b class="num w3" data-v="sv">36</b></span>
+            <span class="ri c-gd">🪙 <b class="num w3" data-v="gd">16</b></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OPTION D -->
+  <section class="opt">
+    <div class="opt-hd">
+      <h2>Option D · Minimal Slim Bar (No Duplicates) <span class="tag">Cleanest / Least Clutter</span></h2>
+    </div>
+    <ul class="bullets">
+      <li><b>Removes duplication:</b> Since Command Post HP/Tier already lives pinned at the top of Party Frames, the top bar only shows Match Mode, Stockpile, Level, and Battle Threat.</li>
+      <li><b>Generous spacing:</b> Every resource gets its own mini tile with comfortable padding and fixed width.</li>
+      <li><b>Threat callout:</b> Active mobs pill gently glows red when swarms surge past 200+ without moving anything beside it.</li>
+    </ul>
+    <div class="stage">
+      <div class="hud">
+        <div class="bar-d">
+          <div class="a-left">
+            <span class="a-brand"><u></u>HERO ISLE</span>
+            <span class="a-pill">⚔ STANDARD</span>
+            <span class="a-pill ev">🛡 ARMORED</span>
+          </div>
+          <div class="d-res">
+            <span class="d-cell c-wd">🪵 <b class="num w3" data-v="wd">18</b></span>
+            <span class="d-cell c-st">🪨 <b class="num w3" data-v="st">24</b></span>
+            <span class="d-cell c-cp">🟠 <b class="num w3" data-v="cp">25</b></span>
+            <span class="d-cell c-ir">🔩 <b class="num w3" data-v="ir">16</b></span>
+            <span class="d-cell c-sv">⚪ <b class="num w3" data-v="sv">36</b></span>
+            <span class="d-cell c-gd">🪙 <b class="num w3" data-v="gd">16</b></span>
+          </div>
+          <div class="d-right">
+            <span class="d-stat">⭐ <b class="num w4">12/12</b> 🔒</span>
+            <span class="d-stat">💀 <b class="num w5" data-v="kills">17.1k</b></span>
+            <span class="d-stat hot" id="dMobPill">⚔ <b class="num w4" data-v="mobs">651</b></span>
+            <span class="ic-btn">🎛️</span>
+            <span class="ic-btn">⚙</span>
+          </div>
+        </div>
+        <div class="xp-rail"><i></i></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const vals = { wd: 18, st: 24, cp: 25, ir: 16, sv: 36, gd: 16, kills: 17120, mobs: 651 };
+const fmtK = (n) => n >= 1000 ? (n / 1000).toFixed(1) + 'k' : String(n);
+const paint = () => {
+  document.querySelectorAll('[data-v]').forEach((el) => {
+    const k = el.dataset.v;
+    el.textContent = k === 'kills' ? fmtK(vals[k]) : String(vals[k]);
+  });
+  const pill = document.getElementById('dMobPill');
+  if (pill) pill.classList.toggle('hot', vals.mobs >= 200);
+};
+let live = true, spike = false;
+setInterval(() => {
+  if (!live) return;
+  vals.mobs = spike ? 1248 : (vals.mobs > 120 ? 48 : 651);
+  vals.wd = vals.wd > 99 ? 8 : 142;
+  vals.st = vals.st > 99 ? 12 : 185;
+  vals.kills += 37;
+  paint();
+}, 1100);
+
+document.getElementById('simBtn').onclick = (e) => {
+  live = !live;
+  e.target.classList.toggle('on', live);
+  e.target.textContent = live ? '⚡ Live Number Stress: ON' : '⏸ Live Number Stress: OFF';
+};
+document.getElementById('jumpBtn').onclick = () => {
+  spike = !spike;
+  vals.mobs = spike ? 1284 : 42;
+  vals.wd = spike ? 260 : 6;
+  paint();
+};
+document.getElementById('themeBtn').onclick = (e) => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  e.target.textContent = dark ? '☀ Light Page' : '🌙 Dark Page';
+};
+paint();
+</script>
+</body>
+</html>

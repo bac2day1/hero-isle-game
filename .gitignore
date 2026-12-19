@@ -1,0 +1,24 @@
+.env
+.env.*
+!.env.example
+node_modules/
+data/
+.DS_Store
+Thumbs.db
+*.log
+
+# Only reviewed comparison clips are tracked.
+/assets/videos/
+/assets/audio/sfx/archive/
+
+# Local KayKit catalog, previews and unreviewed imports. Tracked game art stays tracked.
+/atlas-img/
+/img/
+*.fbx
+*.blend
+/assets/**/*.glb
+/assets/**/*.gltf
+/assets/**/*.bin
+/assets/*.png
+/assets/custom/*
+!/assets/custom/README.txt
